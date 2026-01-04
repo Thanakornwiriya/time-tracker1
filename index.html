@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>ระบบรวมเวลาเข้าเวร</title>
+    <style>
+        body {
+            font-family: "Segoe UI", sans-serif;
+            background: linear-gradient(135deg, #74ebd5, #9face6);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: #fff;
+            padding: 25px;
+            width: 460px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-weight: bold;
+            margin-top: 10px;
+            display: block;
+        }
+
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        th, td {
+            border-bottom: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background: #f2f2f2;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 5px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+
+        .total {
+            margin-top: 15px;
+            font-weight: bold;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🕒 ระบบรวมเวลาเข้าเวร</h2>
+
+    <label>วันที่เข้าเวร</label>
+    <input type="date" id="date">
+
+    <label>เวลาเริ่ม</label>
+    <input type="time" id="start">
+
+    <label>เวลาสิ้นสุด</label>
+    <input type="time" id="end">
+
+    <button onclick="addShift()">เพิ่มเวลาเข้าเวร</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>วันที่</th>
+                <th>เวลา</th>
+                <th>ชั่วโมง</th>
+                <th>ลบ</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+
+    <div class="total">
+        รวมทั้งหมด: <span id="totalHours">0</span> ชั่วโมง
+    </div>
+</div>
+
+<script>
+    let total = 0;
+
+    function addShift() {
+        const date = document.getElementById("date").value;
+        const start = document.getElementById("start").value;
+        const end = document.getElementById("end").value;
+
+        if (!date || !start || !end) {
+            alert("กรุณากรอกข้อมูลให้ครบ");
+            return;
+        }
+
+        const startTime = new Date("1970-01-01T" + start);
+        const endTime = new Date("1970-01-01T" + end);
+
+        let hours = (endTime - startTime) / (1000 * 60 * 60);
+        if (hours < 0) hours += 24;
+
+        total += hours;
+
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+            <td>${date}</td>
+            <td>${start} - ${end}</td>
+            <td class="hour">${hours.toFixed(2)}</td>
+            <td><button class="delete-btn" onclick="deleteRow(this)">🗑️</button></td>
+        `;
+
+        document.getElementById("tableBody").appendChild(tr);
+        updateTotal();
+    }
+
+    function deleteRow(btn) {
+        const row = btn.parentNode.parentNode;
+        const hours = parseFloat(row.querySelector(".hour").innerText);
+        total -= hours;
+        row.remove();
+        updateTotal();
+    }
+
+    function updateTotal() {
+        document.getElementById("totalHours").innerText = total.toFixed(2);
+    }
+</script>
+
+</body>
+</html>
